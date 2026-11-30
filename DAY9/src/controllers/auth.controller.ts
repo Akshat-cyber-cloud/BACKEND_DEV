@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { registerUser , loginUser} from "../services/auth.service.js";
+import { registerUser, loginUser, logoutUser } from "../services/auth.service.js";
 import { AuthRequest } from '../middleware/auth.middlware.js';
 
 const handleRegister = async (req: Request, res: Response) => {
@@ -68,5 +68,26 @@ const handleGetMe = async (req: AuthRequest, res: Response) => {
     });
 };
 
+const handleLogout = async (req: Request, res: Response) => {
+    try {
+        const { refreshToken } = req.body;
 
-export { handleRegister, handleLogin , handleGetMe};
+        if (!refreshToken) {
+            return res.status(400).json({
+                success: false,
+                message: "Refresh token is required"
+            });
+        }
+
+        const result = await logoutUser(refreshToken);
+
+        return res.status(200).json(result);
+    } catch (error: any) {
+        return res.status(400).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+export { handleRegister, handleLogin, handleGetMe, handleLogout };

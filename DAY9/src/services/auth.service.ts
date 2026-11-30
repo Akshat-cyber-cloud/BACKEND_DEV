@@ -30,7 +30,6 @@ const registerUser = async (name: string, email: string, password: string) => {
 }
 
 const loginUser = async (email: string, password: string) => {
-
     const User = await prisma.user.findUnique({where: {email} });
 
     if(!User){
@@ -74,5 +73,18 @@ const loginUser = async (email: string, password: string) => {
     }
 }
 
+const logoutUser = async (refreshToken: string) => {
+    if (!refreshToken) {
+        throw new Error("Refresh token is required to log out");
+    }
 
-export { registerUser , loginUser }
+    // Mark the refresh token as revoked in PostgreSQL
+    await prisma.refreshToken.updateMany({
+        where: { token: refreshToken },
+        data: { revoked: true }
+    });
+
+    return { success: true, message: "Logged out successfully" };
+};
+
+export { registerUser, loginUser, logoutUser };
